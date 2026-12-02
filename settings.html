@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Hans Settings</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--text-primary, #1B1E24);
+      font-family: var(--font-sans, "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif);
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .settings-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 2px 0 8px;
+    }
+
+    .card {
+      background: var(--bg-surface, #FFFFFF);
+      border: 1px solid var(--border-hairline, #E8EAEF);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px 14px;
+    }
+
+    .card-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary, #1B1E24);
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted, #666D7A);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--bg-subtle, #F1F3F6);
+      color: var(--text-muted, #666D7A);
+      border: 1px solid var(--border-hairline, #E8EAEF);
+      white-space: nowrap;
+    }
+
+    .pill--ok {
+      background: var(--accent-soft, rgba(16, 185, 129, 0.14));
+      color: var(--ok, var(--accent, #10B981));
+      border-color: transparent;
+    }
+
+    .pill--warn {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--warn, #D97706);
+      border-color: transparent;
+    }
+
+    .pill--muted {
+      background: var(--bg-subtle, #F1F3F6);
+      color: var(--text-faint, #8D95A5);
+    }
+
+    /* Switch */
+    .switch-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 42px;
+      height: 24px;
+      padding: 2px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong, #D5DAE3);
+      background: var(--bg-subtle, #E5E8EF);
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease;
+      flex-shrink: 0;
+    }
+
+    .switch-btn[aria-checked="true"] {
+      background: var(--accent, #10B981);
+      border-color: transparent;
+    }
+
+    .switch-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transform: translateX(0);
+      transition: transform 0.16s ease;
+    }
+
+    .switch-btn[aria-checked="true"] .switch-thumb {
+      transform: translateX(18px);
+    }
+
+    .stack-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-surface-soft, var(--bg-subtle, #F6F7FA));
+      border: 1px solid var(--border-hairline, #E8EAEF);
+      font-size: 12px;
+    }
+
+    .stack-code {
+      font-family: var(--font-mono, Consolas, "Courier New", monospace);
+      font-size: 11.5px;
+      color: var(--text-primary, #1B1E24);
+      word-break: break-all;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border-strong, #D5DAE3);
+      background: var(--bg-surface, #FFFFFF);
+      color: var(--text-primary, #1B1E24);
+      transition: background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle, #F1F3F6);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn--primary {
+      background: var(--primary-bg, var(--accent, #10B981));
+      color: var(--primary-text, #FFFFFF);
+      border-color: transparent;
+    }
+
+    .btn--primary:hover:not(:disabled) {
+      opacity: 0.92;
+      background: var(--primary-bg, var(--accent, #10B981));
+    }
+
+    .btn--soft {
+      background: var(--accent-soft, rgba(16, 185, 129, 0.14));
+      color: var(--accent, #10B981);
+      border-color: transparent;
+    }
+
+    .btn--soft:hover:not(:disabled) {
+      opacity: 0.88;
+      background: var(--accent-soft, rgba(16, 185, 129, 0.2));
+    }
+
+    .btn--sm {
+      height: 28px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .input {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong, #D5DAE3);
+      background: var(--bg-surface-soft, var(--bg-surface, #FFFFFF));
+      color: var(--text-primary, #1B1E24);
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.14s ease;
+      min-width: 0;
+    }
+
+    .input:focus {
+      border-color: var(--accent, #10B981);
+    }
+
+    /* HarmonyOS Box */
+    .harmony-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg-surface-soft, var(--bg-subtle, #F7F8FA));
+      border: 1px solid var(--border-hairline, #E8EAEF);
+    }
+
+    .harmony-box.is-selected {
+      border-color: var(--accent, #10B981);
+      background: var(--accent-soft, rgba(16, 185, 129, 0.08));
+    }
+
+    .harmony-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+
+    .harmony-name {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary, #1B1E24);
+    }
+
+    .harmony-tip {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--text-muted, #666D7A);
+    }
+
+    .harmony-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Toolbar + Font Grid */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toolbar .input {
+      flex: 1 1 180px;
+    }
+
+    .font-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 8px;
+      max-height: 268px;
+      overflow-y: auto;
+      padding: 2px 2px 4px;
+    }
+
+    .font-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline, #E8EAEF);
+      background: var(--bg-surface-soft, var(--bg-surface, #FFFFFF));
+      color: var(--text-primary, #1B1E24);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.14s ease, background 0.14s ease;
+      font-family: inherit;
+      min-width: 0;
+    }
+
+    .font-card:hover {
+      border-color: var(--border-strong, #C4CBD8);
+      background: var(--bg-subtle, #F5F6F9);
+    }
+
+    .font-card[aria-checked="true"] {
+      border-color: var(--accent, #10B981);
+      background: var(--accent-soft, rgba(16, 185, 129, 0.1));
+    }
+
+    .font-card-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .font-card-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary, #1B1E24);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .font-card-tag {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-subtle, #ECEFF4);
+      color: var(--text-muted, #666D7A);
+      flex-shrink: 0;
+    }
+
+    .font-card[aria-checked="true"] .font-card-tag {
+      background: var(--accent, #10B981);
+      color: #FFFFFF;
+    }
+
+    .font-card-sample {
+      font-size: 13px;
+      color: var(--text-muted, #5A6270);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      width: 100%;
+    }
+
+    .custom-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border-hairline, #E8EAEF);
+    }
+
+    .custom-row .input {
+      flex: 1 1 200px;
+    }
+
+    .hint-line {
+      font-size: 11.5px;
+      color: var(--text-muted, #666D7A);
+      margin: 0;
+    }
+
+    /* Preview Stage */
+    .seg-group {
+      display: inline-flex;
+      border-radius: 8px;
+      padding: 2px;
+      background: var(--bg-subtle, #F1F3F6);
+      border: 1px solid var(--border-hairline, #E8EAEF);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted, #666D7A);
+      font-family: inherit;
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--bg-surface, #FFFFFF);
+      color: var(--text-primary, #1B1E24);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .preview-stage {
+      border-radius: 10px;
+      padding: 14px;
+      border: 1px solid var(--border-hairline, #E8EAEF);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .preview-stage[data-mode="dark"] {
+      background: #17191E;
+      color: #EDF1F7;
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .preview-stage[data-mode="light"] {
+      background: #F8F9FB;
+      color: #1B1E24;
+      border-color: #E4E7EE;
+    }
+
+    .preview-heading {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .preview-body {
+      font-size: 13px;
+      opacity: 0.88;
+    }
+
+    .preview-code {
+      font-family: "JetBrains Mono", Consolas, "Courier New", monospace;
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(127, 138, 158, 0.14);
+      opacity: 0.92;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .preview-disabled-note {
+      font-size: 11.5px;
+      opacity: 0.72;
+    }
+
+    /* Footer */
+    .footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-surface, #FFFFFF);
+      border: 1px solid var(--border-hairline, #E8EAEF);
+    }
+
+    .status-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted, #666D7A);
+      min-width: 0;
+      flex: 1 1 220px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent, #10B981);
+      flex-shrink: 0;
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .disabled-block {
+      opacity: 0.58;
+    }
+
+    .empty-tip {
+      grid-column: 1 / -1;
+      padding: 16px 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted, #666D7A);
+    }
+
+    .weight-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border-hairline, #E8EAEF);
+    }
+
+    .weight-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+    }
+
+    .weight-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary, #1B1E24);
+    }
+
+    .weight-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+    }
+
+    .weight-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hairline, #E8EAEF);
+      background: var(--bg-surface-soft, var(--bg-subtle, #F6F7FA));
+      color: var(--text-muted, #666D7A);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .chip-btn:hover:not(:disabled) {
+      border-color: var(--border-strong, #C4CBD8);
+      color: var(--text-primary, #1B1E24);
+    }
+
+    .chip-btn[aria-pressed="true"] {
+      border-color: var(--accent, #10B981);
+      background: var(--accent-soft, rgba(16, 185, 129, 0.14));
+      color: var(--accent, #10B981);
+      font-weight: 600;
+    }
+
+    .slider-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 160px;
+      min-width: 150px;
+    }
+
+    .weight-slider {
+      flex: 1 1 auto;
+      accent-color: var(--accent, #10B981);
+      cursor: pointer;
+    }
+
+    .weight-value-badge {
+      font-family: var(--font-mono, Consolas, monospace);
+      font-size: 11.5px;
+      min-width: 34px;
+      text-align: center;
+      color: var(--text-primary, #1B1E24);
+    }
+  </style>
+</head>
+<body>
+  <div class="settings-wrap">
+    <!-- 1. Master Toggle -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title-group">
+          <h2 class="card-title">
+            中文字体优化
+            <span id="master-status-pill" class="pill pill--ok">已启用</span>
+          </h2>
+          <p class="card-desc">
+            保留 Antigravity 原生 <code>Google Sans Flex / Google Sans</code> 西文与数字，仅替换界面中的中文字符字体；代码区、数学公式与图标字体自动排除不受影响。
+          </p>
+        </div>
+        <button
+          id="toggle-enabled-btn"
+          type="button"
+          class="switch-btn"
+          role="switch"
+          aria-checked="true"
+          aria-label="启用中文字体优化"
+        >
+          <span class="switch-thumb"></span>
+        </button>
+      </div>
+
+      <div class="stack-bar">
+        <span>当前字体栈：</span>
+        <span id="font-stack-text" class="stack-code"></span>
+      </div>
+
+      <div id="weight-panel" class="weight-panel">
+        <div class="weight-row">
+          <div class="weight-label">
+            <span>正文字重（粗细）</span>
+            <span id="weight-status-pill" class="pill pill--ok">400 · 标准</span>
+          </div>
+          <div class="slider-wrap">
+            <input
+              id="weight-slider"
+              class="weight-slider"
+              type="range"
+              min="300"
+              max="700"
+              step="50"
+              value="400"
+              aria-label="正文字重微调"
+            />
+            <span id="weight-slider-num" class="weight-value-badge">400</span>
+          </div>
+        </div>
+        <div class="weight-controls">
+          <div class="weight-presets" id="weight-presets" role="group" aria-label="正文字重快捷档位">
+            <button type="button" class="chip-btn" data-weight="auto" aria-pressed="false">跟随默认</button>
+            <button type="button" class="chip-btn" data-weight="350" aria-pressed="false">350 轻细</button>
+            <button type="button" class="chip-btn" data-weight="400" aria-pressed="true">400 标准 (推荐)</button>
+            <button type="button" class="chip-btn" data-weight="450" aria-pressed="false">450 微稳</button>
+            <button type="button" class="chip-btn" data-weight="500" aria-pressed="false">500 适中</button>
+          </div>
+        </div>
+        <div class="weight-row" style="padding-top: 2px;">
+          <div class="weight-label">
+            <span>粗细反差（普通字和加粗字的差距）</span>
+          </div>
+          <div class="weight-presets" id="contrast-presets" role="group" aria-label="粗细反差档位">
+            <button type="button" class="chip-btn" data-contrast="compact" aria-pressed="true">柔和 (推荐)</button>
+            <button type="button" class="chip-btn" data-contrast="balanced" aria-pressed="false">标准</button>
+            <button type="button" class="chip-btn" data-contrast="wide" aria-pressed="false">强烈</button>
+          </div>
+        </div>
+        <p id="weight-ladder-text" class="hint-line">
+          当前粗细搭配：最细 350 · 正文 400 · 小标题 450 · 加粗 500 · 醒目 550
+        </p>
+        <p class="hint-line">
+          像 MiSans、鸿蒙黑体等中文字体笔画较多，选「柔和」反差会让最细的字保底不发虚、加粗的字封顶不变黑块，整体更耐看。
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. HarmonyOS Sans Official Recommendation -->
+    <section class="card" id="harmony-section">
+      <div class="card-head">
+        <div class="card-title-group">
+          <h2 class="card-title">
+            推荐搭配：HarmonyOS Sans SC（鸿蒙黑体）
+            <span id="harmony-install-pill" class="pill">检测中…</span>
+          </h2>
+          <p class="card-desc">
+            字怀开阔、笔画干净且免费可商用，与 Google Sans 的现代几何气质与字高最契合，插件不内置大体积字体包以保持轻量。
+          </p>
+        </div>
+      </div>
+
+      <div id="harmony-box" class="harmony-box">
+        <div class="harmony-info">
+          <div class="harmony-name">
+            <span>HarmonyOS Sans SC</span>
+            <span class="pill pill--muted">官方免费字体</span>
+          </div>
+          <p id="harmony-guide-text" class="harmony-tip">
+            点击右侧按钮前往华为开发者联盟下载官方字体包，解压后打开 HarmonyOS_Sans_SC 文件夹全选 .ttf 右键「安装」，再点击「重新检测」即可。
+          </p>
+        </div>
+        <div class="harmony-actions">
+          <button id="use-harmony-btn" type="button" class="btn btn--soft btn--sm">选用鸿蒙黑体</button>
+          <button id="download-harmony-btn" type="button" class="btn btn--primary btn--sm">前往官网下载</button>
+          <button id="recheck-fonts-btn" type="button" class="btn btn--sm">重新检测</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. System Font Picker + Custom Input -->
+    <section class="card" id="picker-section">
+      <div class="card-head">
+        <div class="card-title-group">
+          <h2 class="card-title">
+            选择本机已有字体
+            <span id="detected-count-pill" class="pill">0 款可用</span>
+          </h2>
+          <p class="card-desc">
+            已自动探测本机常见中文字体；也可点击「扫描本机全部字体」或直接在下方输入任意系统字体名。
+          </p>
+        </div>
+        <button id="scan-local-fonts-btn" type="button" class="btn btn--sm">扫描本机全部字体</button>
+      </div>
+
+      <div class="toolbar">
+        <input
+          id="font-search-input"
+          type="search"
+          class="input"
+          placeholder="搜索已检测到的字体（如 微软雅黑、HarmonyOS、MiSans、文楷…）"
+          autocomplete="off"
+        />
+      </div>
+
+      <div id="font-grid" class="font-grid" role="radiogroup" aria-label="系统已安装字体列表"></div>
+
+      <div class="custom-row">
+        <input
+          id="custom-font-input"
+          type="text"
+          class="input"
+          list="system-font-datalist"
+          placeholder="或输入任意本机字体族名（如 HarmonyOS Sans SC、Sarasa UI SC）"
+          autocomplete="off"
+        />
+        <datalist id="system-font-datalist"></datalist>
+        <button id="apply-custom-font-btn" type="button" class="btn btn--sm">使用输入字体</button>
+        <span id="custom-font-status-pill" class="pill">未输入</span>
+      </div>
+      <p id="scan-status-hint" class="hint-line">
+        提示：若本机刚刚新安装了字体，请点击上方「重新检测」，或在保存后重启一次 Antigravity 使其字体缓存生效。
+      </p>
+    </section>
+
+    <!-- 4. Live Mixed Preview -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title-group">
+          <h2 class="card-title">中西文混排实时预览</h2>
+          <p class="card-desc">模拟 Antigravity 面板中 Google Sans 与所选中文字体的实际观感，以及代码等宽区保护效果。</p>
+        </div>
+        <div class="seg-group" id="preview-bg-group" role="group" aria-label="预览背景模式">
+          <button type="button" class="seg-btn" data-bg="dark" aria-pressed="true">深色</button>
+          <button type="button" class="seg-btn" data-bg="light" aria-pressed="false">浅色</button>
+        </div>
+      </div>
+
+      <div id="preview-stage" class="preview-stage" data-mode="dark">
+        <div id="preview-heading" class="preview-heading">
+          Antigravity Agent · 智能体协同工作台 (v0.7.5)
+        </div>
+        <div id="preview-subhead" style="font-size: 13px; opacity: 0.94;">
+          Medium 次标题层级 · 当前正在并行检查 4 个工作区任务
+        </div>
+        <div id="preview-body" class="preview-body">
+          正在分析 12 个工作区文件，已完成 94% 静态检查与本地化词条注入；按下 Ctrl+Shift+P 打开命令面板。
+        </div>
+        <div class="preview-code">
+          const fontStack = '"Google Sans Flex", "Google Sans", "HarmonyOS Sans SC", "鸿蒙黑体", "Microsoft YaHei UI", sans-serif';
+        </div>
+        <div id="preview-disabled-note" class="preview-disabled-note" hidden>
+          当前已关闭中文字体优化，预览区展示默认回退效果。
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Footer Save Bar -->
+    <footer class="footer-bar">
+      <div class="status-line">
+        <span id="save-status-dot" class="status-dot"></span>
+        <span id="save-status-text">已加载当前配置</span>
+      </div>
+      <div class="footer-actions">
+        <button id="reset-btn" type="button" class="btn">恢复默认</button>
+        <button id="save-btn" type="button" class="btn btn--primary">保存并立即应用</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const DAEMON_FONTS_URL = "http://127.0.0.1:12397/api/fonts";
+      const OFFICIAL_HARMONY_URL = "https://developer.huawei.com/consumer/cn/design/resource/";
+      const DEFAULT_SETTINGS = {
+        chineseFontEnabled: true,
+        chineseFontFamily: "HarmonyOS Sans SC",
+        chineseFontWeight: 400,
+        chineseFontContrast: "compact"
+      };
+
+      const CURATED_FONTS = [
+        { family: "HarmonyOS Sans SC", label: "鸿蒙黑体 (推荐)", tag: "华为官方", priority: 100 },
+        { family: "鸿蒙黑体", label: "鸿蒙黑体 (中文名)", tag: "华为官方", priority: 98 },
+        { family: "HarmonyOS Sans", label: "HarmonyOS Sans", tag: "华为官方", priority: 95 },
+        { family: "MiSans", label: "小米 MiSans", tag: "现代无衬线", priority: 92 },
+        { family: "OPPO Sans", label: "OPPO Sans", tag: "圆润现代", priority: 90 },
+        { family: "PingFang SC", label: "苹方 PingFang SC", tag: "macOS / 移植", priority: 88 },
+        { family: "Noto Sans SC", label: "思源黑体 (Noto)", tag: "开源", priority: 86 },
+        { family: "Source Han Sans SC", label: "思源黑体 (Source Han)", tag: "开源", priority: 85 },
+        { family: "思源黑体", label: "思源黑体", tag: "开源", priority: 84 },
+        { family: "Alibaba PuHuiTi 3.0", label: "阿里巴巴普惠体 3.0", tag: "免费商用", priority: 82 },
+        { family: "Alibaba PuHuiTi 2.0", label: "阿里巴巴普惠体 2.0", tag: "免费商用", priority: 81 },
+        { family: "LXGW Neo XiHei", label: "霞鹜新晰黑", tag: "开源屏显", priority: 80 },
+        { family: "LXGW WenKai Screen", label: "霞鹜文楷 Screen", tag: "阅读护眼", priority: 79 },
+        { family: "LXGW WenKai", label: "霞鹜文楷", tag: "人文楷体", priority: 78 },
+        { family: "Sarasa UI SC", label: "更纱黑体 UI", tag: "开发者向", priority: 77 },
+        { family: "Sarasa Gothic SC", label: "更纱黑体 Gothic", tag: "开发者向", priority: 76 },
+        { family: "Microsoft YaHei UI", label: "微软雅黑 UI", tag: "Windows 内置", priority: 72 },
+        { family: "Microsoft YaHei", label: "微软雅黑", tag: "Windows 内置", priority: 70 },
+        { family: "DengXian", label: "等线", tag: "Windows 内置", priority: 66 },
+        { family: "SimHei", label: "黑体", tag: "Windows 内置", priority: 60 },
+        { family: "STXihei", label: "华文细黑", tag: "系统内置", priority: 58 },
+        { family: "STHeiti", label: "华文黑体", tag: "系统内置", priority: 57 },
+        { family: "Hiragino Sans GB", label: "冬青黑体简", tag: "系统", priority: 56 },
+        { family: "KaiTi", label: "楷体", tag: "Windows 内置", priority: 50 },
+        { family: "FangSong", label: "仿宋", tag: "Windows 内置", priority: 48 },
+        { family: "SimSun", label: "宋体", tag: "Windows 内置", priority: 44 },
+        { family: "NSimSun", label: "新宋体", tag: "Windows 内置", priority: 43 },
+        { family: "YouYuan", label: "幼圆", tag: "系统内置", priority: 42 },
+        { family: "Source Han Serif SC", label: "思源宋体", tag: "开源衬线", priority: 40 },
+        { family: "Noto Serif SC", label: "Noto 思源宋体", tag: "开源衬线", priority: 39 },
+        { family: "Segoe UI", label: "Segoe UI", tag: "Windows UI", priority: 35 },
+        { family: "Inter", label: "Inter", tag: "UI 西文", priority: 30 }
+      ];
+
+      const state = {
+        chineseFontEnabled: DEFAULT_SETTINGS.chineseFontEnabled,
+        chineseFontFamily: DEFAULT_SETTINGS.chineseFontFamily,
+        chineseFontWeight: DEFAULT_SETTINGS.chineseFontWeight,
+        chineseFontContrast: DEFAULT_SETTINGS.chineseFontContrast,
+        hasExplicitSavedFamily: false,
+        searchQuery: "",
+        previewBg: "dark",
+        saving: false,
+        scanning: false,
+        scannedAllCount: 0,
+        includeAllDaemonFonts: false,
+        daemonAvailable: false,
+        daemonHarmonyInstalled: false,
+        daemonHarmonyFamily: "",
+        daemonFonts: [],
+        daemonAliases: new Set(),
+        scannedFamilies: [],
+        scannedStyleCounts: new Map(),
+        detectedFonts: [], // { family, label, tag, installed, priority }
+        installedSet: new Set()
+      };
+
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      const BASE_FAMILIES = ["monospace", "sans-serif", "serif"];
+      const PROBE_STRINGS = [
+        "中文测试汉化字体永，。！？",
+        "mmmmmmmmmmlli1234567890"
+      ];
+      const baselines = {};
+      if (ctx) {
+        for (const str of PROBE_STRINGS) {
+          baselines[str] = {};
+          for (const base of BASE_FAMILIES) {
+            ctx.font = `400 72px ${base}`;
+            baselines[str][base] = ctx.measureText(str).width;
+          }
+        }
+      }
+
+      function sanitizeFontName(raw) {
+        return String(raw || "")
+          .replace(/[\r\n\t\0]/g, " ")
+          .replace(/["'`;{}<>\\]/g, "")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 100);
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function isFontInstalled(familyName) {
+        const clean = sanitizeFontName(familyName);
+        if (!clean) return false;
+        const lower = clean.toLowerCase();
+        if (["sans-serif", "serif", "monospace", "system-ui", "ui-sans-serif"].includes(lower)) {
+          return true;
+        }
+        if (state.daemonAliases.has(lower)) {
+          return true;
+        }
+        return isFontRenderedInCanvas(clean);
+      }
+
+      function isFontRenderedInCanvas(familyName) {
+        const clean = sanitizeFontName(familyName);
+        if (!clean || !ctx) return false;
+        const lower = clean.toLowerCase();
+        if (["sans-serif", "serif", "monospace", "system-ui", "ui-sans-serif"].includes(lower)) {
+          return true;
+        }
+        for (const str of PROBE_STRINGS) {
+          for (const base of BASE_FAMILIES) {
+            ctx.font = `400 72px "${clean}", ${base}`;
+            if (ctx.measureText(str).width !== baselines[str][base]) {
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function isHarmonyInstalled() {
+        return (
+          state.daemonHarmonyInstalled ||
+          isFontInstalled("HarmonyOS Sans SC") ||
+          isFontInstalled("鸿蒙黑体") ||
+          isFontInstalled("HarmonyOS Sans")
+        );
+      }
+
+      function buildFontStackPreview(chineseFont) {
+        const clean = sanitizeFontName(chineseFont) || DEFAULT_SETTINGS.chineseFontFamily;
+        const seen = new Set();
+        const items = [];
+        const candidates = ["Google Sans Flex", "Google Sans", "Google Sans Text", clean];
+        const lower = clean.toLowerCase();
+        if (lower === "harmonyos sans sc" || lower === "鸿蒙黑体") {
+          candidates.push("HarmonyOS Sans SC", "鸿蒙黑体");
+        }
+        candidates.push("Microsoft YaHei UI", "PingFang SC");
+        for (const name of candidates) {
+          const k = name.toLowerCase();
+          if (seen.has(k)) continue;
+          seen.add(k);
+          items.push(`"${name}"`);
+        }
+        items.push("sans-serif");
+        return items.join(", ");
+      }
+
+      function detectCuratedFonts(extraFamilies = state.scannedFamilies) {
+        const map = new Map();
+        const addCandidate = (family, label, tag, priority) => {
+          const clean = sanitizeFontName(family);
+          if (!clean) return;
+          const key = clean.toLowerCase();
+          if (!isFontInstalled(clean)) return;
+          state.installedSet.add(key);
+          const prev = map.get(key);
+          if (!prev || priority > prev.priority) {
+            map.set(key, {
+              family: clean,
+              label: label || clean,
+              tag: tag || "系统字体",
+              installed: true,
+              priority
+            });
+          }
+        };
+
+        state.installedSet.clear();
+        for (const item of CURATED_FONTS) {
+          addCandidate(item.family, item.label, item.tag, item.priority);
+        }
+        // Avoid duplicate HarmonyOS cards when both English & Chinese names resolve to the same font
+        if (map.has("harmonyos sans sc") && map.has("鸿蒙黑体")) {
+          map.delete("鸿蒙黑体");
+        }
+
+        for (const df of state.daemonFonts) {
+          if (!df.userInstalled && !state.includeAllDaemonFonts) continue;
+          const clean = sanitizeFontName(df.family);
+          if (!clean) continue;
+          const isCjkLike = /[\u4e00-\u9fff]|SC$|TC$|JP$|KR$|Hei|Song|Kai|Fang|Sans|YaHei|PingFang|WenKai|Sarasa|Harmony/i.test(clean)
+            || (df.aliases || []).some((a) => /[\u4e00-\u9fff]/.test(a));
+          const zhAlias = (df.aliases || []).find((a) => /[\u4e00-\u9fff]/.test(a));
+          const label = zhAlias && zhAlias.toLowerCase() !== clean.toLowerCase()
+            ? `${clean} (${zhAlias})`
+            : clean;
+          const count = df.styleCount || 1;
+          const tagText = df.userInstalled
+            ? (count > 1 ? `用户安装 · ${count}字重` : "用户安装")
+            : (count > 1 ? `系统 · ${count}字重` : "系统扫描");
+          addCandidate(clean, label, tagText, df.userInstalled ? 75 : (isCjkLike ? 65 : 20));
+        }
+
+        for (const fam of extraFamilies) {
+          const isCjkLike = /[\u4e00-\u9fff]|SC$|TC$|JP$|KR$|Hei|Song|Kai|Fang|Sans|YaHei|PingFang|WenKai|Sarasa|Harmony/i.test(fam);
+          const count = state.scannedStyleCounts.get(fam.toLowerCase()) || 1;
+          const tagText = count > 1 ? `${count} 字重` : "本机扫描";
+          addCandidate(fam, fam, tagText, isCjkLike ? 65 : 20);
+        }
+
+        state.detectedFonts = [...map.values()].sort((a, b) => {
+          if (a.priority !== b.priority) return b.priority - a.priority;
+          return a.family.localeCompare(b.family, "zh-Hans-CN");
+        });
+      }
+
+      function normalizeWeight(raw) {
+        if (raw === undefined || raw === null || raw === "") {
+          return DEFAULT_SETTINGS.chineseFontWeight;
+        }
+        if (typeof raw === "string" && raw.trim().toLowerCase() === "auto") {
+          return "auto";
+        }
+        const parsed = Number(raw);
+        if (!Number.isFinite(parsed)) return DEFAULT_SETTINGS.chineseFontWeight;
+        const rounded = Math.round(parsed / 50) * 50;
+        return Math.min(700, Math.max(300, rounded));
+      }
+
+      function normalizeContrast(raw) {
+        const clean = String(raw ?? "").trim().toLowerCase();
+        return ["compact", "balanced", "wide"].includes(clean) ? clean : DEFAULT_SETTINGS.chineseFontContrast;
+      }
+
+      function formatContrastName(mode) {
+        return { compact: "柔和", balanced: "标准", wide: "强烈" }[normalizeContrast(mode)] || "柔和";
+      }
+
+      function buildWeightLadder(baseWeight, contrast = state.chineseFontContrast) {
+        if (baseWeight === "auto") return null;
+        const mode = normalizeContrast(contrast);
+        const normal = baseWeight;
+        if (mode === "compact") {
+          const light = Math.min(normal, Math.max(350, normal - 50));
+          const medium = Math.min(800, normal + 50);
+          const semibold = Math.min(800, normal + 100);
+          const bold = Math.min(850, normal + 150);
+          const black = Math.min(900, normal + 200);
+          return { light, normal, medium, semibold, bold, black };
+        }
+        if (mode === "balanced") {
+          const light = Math.min(normal, Math.max(300, normal - 50));
+          const medium = Math.min(800, normal + 50);
+          const semibold = Math.min(850, normal + 150);
+          const bold = Math.min(900, normal + 200);
+          const black = Math.min(950, normal + 300);
+          return { light, normal, medium, semibold, bold, black };
+        }
+        const light = Math.max(200, normal - 100);
+        const medium = Math.min(750, normal + 100);
+        const semibold = Math.min(850, Math.max(medium + 50, normal + 200));
+        const bold = Math.min(900, Math.max(semibold + 50, normal + 300));
+        const black = Math.min(950, Math.max(bold + 50, normal + 450));
+        return { light, normal, medium, semibold, bold, black };
+      }
+
+      function resolveHeadingWeight(baseWeight) {
+        const ladder = buildWeightLadder(baseWeight);
+        return ladder ? ladder.semibold : "auto";
+      }
+
+      function formatWeightBadge(weight) {
+        if (weight === "auto") return "跟随应用默认";
+        const labels = {
+          300: "300 · 偏细",
+          350: "350 · 轻细",
+          400: "400 · 标准",
+          450: "450 · 微稳",
+          500: "500 · 适中",
+          550: "550 · 偏稳",
+          600: "600 · 饱满",
+          650: "650 · 较粗",
+          700: "700 · 加粗"
+        };
+        return labels[weight] || `${weight}`;
+      }
+
+      function resolveSmartDefaultFont() {
+        if (state.daemonHarmonyInstalled) return state.daemonHarmonyFamily || "HarmonyOS Sans SC";
+        if (isFontInstalled("HarmonyOS Sans SC") || isFontInstalled("鸿蒙黑体")) return "HarmonyOS Sans SC";
+        if (isFontInstalled("HarmonyOS Sans")) return "HarmonyOS Sans";
+        if (isFontInstalled("Microsoft YaHei UI")) return "Microsoft YaHei UI";
+        return (state.detectedFonts[0] && state.detectedFonts[0].family) || "Microsoft YaHei UI";
+      }
+
+      async function fetchDaemonFonts() {
+        const controller = typeof AbortController === "function" ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 1800) : null;
+        try {
+          const res = await fetch(DAEMON_FONTS_URL, {
+            method: "GET",
+            cache: "no-store",
+            signal: controller ? controller.signal : undefined
+          });
+          if (!res.ok) return false;
+          const data = await res.json();
+          if (!data || !Array.isArray(data.fonts)) return false;
+
+          const aliasSet = new Set();
+          const styleCounts = new Map(state.scannedStyleCounts);
+          for (const item of data.fonts) {
+            if (!item || !item.family) continue;
+            const fam = sanitizeFontName(item.family);
+            if (!fam) continue;
+            aliasSet.add(fam.toLowerCase());
+            const cnt = Number(item.styleCount) || 1;
+            styleCounts.set(fam.toLowerCase(), cnt);
+            for (const al of Array.isArray(item.aliases) ? item.aliases : []) {
+              const cleanAl = sanitizeFontName(al);
+              if (!cleanAl) continue;
+              aliasSet.add(cleanAl.toLowerCase());
+              styleCounts.set(cleanAl.toLowerCase(), cnt);
+            }
+          }
+
+          state.daemonAvailable = true;
+          state.daemonFonts = data.fonts;
+          state.daemonAliases = aliasSet;
+          state.daemonHarmonyInstalled = Boolean(data.harmonyInstalled);
+          state.daemonHarmonyFamily = sanitizeFontName(data.harmonyFamily) || "";
+          state.scannedStyleCounts = styleCounts;
+          return true;
+        } catch {
+          state.daemonAvailable = false;
+          return false;
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+
+      async function scanAllLocalFonts() {
+        const hintEl = document.getElementById("scan-status-hint");
+        const btn = document.getElementById("scan-local-fonts-btn");
+        state.scanning = true;
+        btn.disabled = true;
+        btn.textContent = "扫描中…";
+
+        try {
+          state.includeAllDaemonFonts = true;
+          const okDaemon = await fetchDaemonFonts();
+          if (okDaemon && state.daemonFonts.length > 0) {
+            detectCuratedFonts();
+            hintEl.textContent = `已从本机系统字体目录实时扫描到 ${state.daemonFonts.length} 个字体族，可在上方搜索框筛选并点选。`;
+            renderAll();
+            return;
+          }
+
+          if (typeof window.queryLocalFonts !== "function") {
+            hintEl.textContent = "插件后台服务未运行且当前视图未开放 queryLocalFonts；已通过内置探测列出常见字体，或启动插件后重试。";
+            if (window.AGYPluginSettings?.toast) {
+              window.AGYPluginSettings.toast("请先启动汉化插件后再扫描全部系统字体", "warn");
+            }
+            return;
+          }
+
+          const fonts = await window.queryLocalFonts();
+          const families = [];
+          const seen = new Set();
+          const styleCounts = new Map(state.scannedStyleCounts);
+          for (const f of fonts || []) {
+            const name = sanitizeFontName(f && f.family);
+            if (!name) continue;
+            const key = name.toLowerCase();
+            styleCounts.set(key, (styleCounts.get(key) || 0) + 1);
+            if (seen.has(key)) continue;
+            seen.add(key);
+            families.push(name);
+          }
+          state.scannedAllCount = families.length;
+          state.scannedFamilies = families;
+          state.scannedStyleCounts = styleCounts;
+          detectCuratedFonts(families);
+          hintEl.textContent = `已从系统扫描到 ${families.length} 个字体族，可在上方搜索框筛选并点选。`;
+          renderAll();
+        } catch (err) {
+          hintEl.textContent = `无法读取全量系统字体（${err && err.message ? err.message : "权限被拒绝"}），已保留常用探测列表与自定义输入。`;
+        } finally {
+          state.scanning = false;
+          btn.disabled = false;
+          btn.textContent = "扫描本机全部字体";
+        }
+      }
+
+      function renderMasterAndHarmony() {
+        const enabled = state.chineseFontEnabled;
+        const switchBtn = document.getElementById("toggle-enabled-btn");
+        const masterPill = document.getElementById("master-status-pill");
+        const stackText = document.getElementById("font-stack-text");
+        const harmonySection = document.getElementById("harmony-section");
+        const pickerSection = document.getElementById("picker-section");
+        const weightPanel = document.getElementById("weight-panel");
+        const weightPill = document.getElementById("weight-status-pill");
+        const weightSlider = document.getElementById("weight-slider");
+        const weightSliderNum = document.getElementById("weight-slider-num");
+
+        switchBtn.setAttribute("aria-checked", String(enabled));
+        masterPill.textContent = enabled ? "已启用" : "已关闭";
+        masterPill.className = enabled ? "pill pill--ok" : "pill pill--muted";
+        stackText.textContent = enabled
+          ? buildFontStackPreview(state.chineseFontFamily)
+          : "已关闭（保持 Antigravity 原生默认字体）";
+
+        const weight = normalizeWeight(state.chineseFontWeight);
+        const contrast = normalizeContrast(state.chineseFontContrast);
+        const ladder = buildWeightLadder(weight, contrast);
+        const ladderEl = document.getElementById("weight-ladder-text");
+        weightPill.textContent = formatWeightBadge(weight);
+        weightPill.className = weight === "auto" ? "pill pill--muted" : "pill pill--ok";
+        weightSlider.value = String(weight === "auto" ? 350 : weight);
+        weightSlider.disabled = !enabled;
+        weightSliderNum.textContent = weight === "auto" ? "自动" : String(weight);
+        ladderEl.textContent = !enabled
+          ? "当前粗细搭配：已关闭字重调整（沿用软件自带粗细）"
+          : (ladder
+            ? `当前粗细搭配（${formatContrastName(contrast)}）：最细 ${ladder.light} · 正文 ${ladder.normal} · 小标题 ${ladder.medium} · 加粗 ${ladder.semibold} · 醒目 ${ladder.bold}`
+            : "当前粗细搭配：完全跟随软件自带粗细（最细 250 · 正文 350 · 加粗 550～650）");
+        document.querySelectorAll("#weight-presets [data-weight]").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.getAttribute("data-weight") === String(weight)));
+          btn.disabled = !enabled;
+        });
+        document.querySelectorAll("#contrast-presets [data-contrast]").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.getAttribute("data-contrast") === contrast));
+          btn.disabled = !enabled || weight === "auto";
+        });
+
+        weightPanel.classList.toggle("disabled-block", !enabled);
+        harmonySection.classList.toggle("disabled-block", !enabled);
+        pickerSection.classList.toggle("disabled-block", !enabled);
+
+        const harmonyInstalled = isHarmonyInstalled();
+        const harmonyRendered =
+          isFontRenderedInCanvas("HarmonyOS Sans SC") ||
+          isFontRenderedInCanvas("鸿蒙黑体") ||
+          isFontRenderedInCanvas("HarmonyOS Sans");
+        const harmonyPill = document.getElementById("harmony-install-pill");
+        const harmonyBox = document.getElementById("harmony-box");
+        const harmonyGuide = document.getElementById("harmony-guide-text");
+        const useHarmonyBtn = document.getElementById("use-harmony-btn");
+        const activeLower = state.chineseFontFamily.toLowerCase();
+        const isHarmonySelected = activeLower.startsWith("harmonyos sans") || activeLower === "鸿蒙黑体";
+
+        if (harmonyInstalled) {
+          harmonyPill.textContent = "本机已安装";
+          harmonyPill.className = "pill pill--ok";
+          harmonyGuide.textContent = harmonyRendered
+            ? "已检测到本机安装 HarmonyOS Sans（鸿蒙黑体），点击「选用鸿蒙黑体」并在底部保存即可生效。"
+            : "已在系统字体目录检测到 HarmonyOS Sans！因当前 AGY Dock 窗口仍缓存着启动前的字体列表，预览区暂未即时显示新字体；点击「选用鸿蒙黑体」并保存后重启一次 AGY Dock 与 Antigravity 即可完全生效。";
+          harmonyBox.classList.toggle("is-selected", isHarmonySelected && enabled);
+          useHarmonyBtn.textContent = isHarmonySelected ? "当前已选" : "选用鸿蒙黑体";
+          useHarmonyBtn.disabled = isHarmonySelected;
+        } else {
+          harmonyPill.textContent = "未检测到本机安装";
+          harmonyPill.className = "pill pill--warn";
+          harmonyGuide.textContent = isHarmonySelected
+            ? "当前配置虽为 HarmonyOS Sans SC，但本机尚未检测到该字体文件（实际将回退至 Microsoft YaHei UI）。请前往官网下载安装后点击「重新检测」；若刚刚安装，请确认汉化插件处于「运行中」或重启 AGY Dock。"
+            : "点击右侧按钮前往华为开发者联盟下载官方字体包，解压后打开 HarmonyOS_Sans_SC 文件夹全选 .ttf 右键「安装」，再点击「重新检测」即可选用。";
+          harmonyBox.classList.remove("is-selected");
+          useHarmonyBtn.textContent = "安装后即可选用";
+          useHarmonyBtn.disabled = true;
+        }
+      }
+
+      function renderFontGrid() {
+        const grid = document.getElementById("font-grid");
+        const datalist = document.getElementById("system-font-datalist");
+        const countPill = document.getElementById("detected-count-pill");
+        const installedList = state.detectedFonts.filter((f) => f.installed);
+        countPill.textContent = `${installedList.length} 款本机可用`;
+
+        datalist.innerHTML = state.detectedFonts
+          .map((f) => `<option value="${escapeHtml(f.family)}">${escapeHtml(f.label)}</option>`)
+          .join("");
+
+        const query = state.searchQuery.trim().toLowerCase();
+        const visible = state.detectedFonts.filter((item) => {
+          if (!query) return true;
+          return item.family.toLowerCase().includes(query) || item.label.toLowerCase().includes(query);
+        });
+
+        if (visible.length === 0) {
+          grid.innerHTML = `<div class="empty-tip">没有匹配「${escapeHtml(state.searchQuery)}」的字体，可直接在下方自定义输入框填写并应用。</div>`;
+          return;
+        }
+
+        const activeLower = state.chineseFontFamily.toLowerCase();
+        const sampleWeight = state.chineseFontWeight === "auto" ? 400 : state.chineseFontWeight;
+        grid.innerHTML = visible.map((item) => {
+          const checked = item.family.toLowerCase() === activeLower;
+          const styleCount = state.scannedStyleCounts.get(item.family.toLowerCase());
+          const defaultTag = styleCount && styleCount > 1 && !item.tag.includes("字重")
+            ? `${item.tag} · ${styleCount}字重`
+            : item.tag;
+          const tagText = checked ? "已选用" : (item.installed ? defaultTag : "未安装");
+          const previewStack = `"Google Sans", "${escapeHtml(item.family)}", sans-serif`;
+          return `
+            <button
+              type="button"
+              class="font-card"
+              role="radio"
+              aria-checked="${checked}"
+              data-font-family="${escapeHtml(item.family)}"
+            >
+              <div class="font-card-top">
+                <span class="font-card-title" title="${escapeHtml(item.family)}">${escapeHtml(item.label)}</span>
+                <span class="font-card-tag">${escapeHtml(tagText)}</span>
+              </div>
+              <div class="font-card-sample" style="font-family: ${previewStack}; font-weight: ${sampleWeight};">
+                Google Sans · 汉化效果 123
+              </div>
+            </button>
+          `;
+        }).join("");
+      }
+
+      function renderCustomInputStatus() {
+        const input = document.getElementById("custom-font-input");
+        const pill = document.getElementById("custom-font-status-pill");
+        const raw = sanitizeFontName(input.value);
+        if (!raw) {
+          pill.textContent = "未输入";
+          pill.className = "pill";
+          return;
+        }
+        const ok = isFontInstalled(raw);
+        if (ok) {
+          pill.textContent = "本机已安装";
+          pill.className = "pill pill--ok";
+        } else {
+          pill.textContent = "未检测到，将自动回退";
+          pill.className = "pill pill--warn";
+        }
+      }
+
+      function renderPreview() {
+        const stage = document.getElementById("preview-stage");
+        const heading = document.getElementById("preview-heading");
+        const subhead = document.getElementById("preview-subhead");
+        const body = document.getElementById("preview-body");
+        const disabledNote = document.getElementById("preview-disabled-note");
+        stage.setAttribute("data-mode", state.previewBg);
+
+        if (state.chineseFontEnabled) {
+          const stack = buildFontStackPreview(state.chineseFontFamily);
+          const weight = normalizeWeight(state.chineseFontWeight);
+          const ladder = buildWeightLadder(weight, state.chineseFontContrast);
+          heading.style.fontFamily = stack;
+          subhead.style.fontFamily = stack;
+          body.style.fontFamily = stack;
+          heading.style.fontWeight = ladder ? String(ladder.semibold) : "550";
+          subhead.style.fontWeight = ladder ? String(ladder.medium) : "450";
+          body.style.fontWeight = ladder ? String(ladder.normal) : "350";
+          disabledNote.hidden = true;
+        } else {
+          heading.style.fontFamily = "";
+          subhead.style.fontFamily = "";
+          body.style.fontFamily = "";
+          heading.style.fontWeight = "";
+          subhead.style.fontWeight = "";
+          body.style.fontWeight = "";
+          disabledNote.hidden = false;
+        }
+      }
+
+      function renderAll() {
+        renderMasterAndHarmony();
+        renderFontGrid();
+        renderCustomInputStatus();
+        renderPreview();
+        if (window.AGYPluginSettings && typeof window.AGYPluginSettings.resize === "function") {
+          window.AGYPluginSettings.resize();
+        }
+      }
+
+      function markUnsaved() {
+        const statusEl = document.getElementById("save-status-text");
+        const dotEl = document.getElementById("save-status-dot");
+        const weightDesc = state.chineseFontWeight === "auto" ? "默认字重" : `字重 ${state.chineseFontWeight}`;
+        const summary = state.chineseFontEnabled
+          ? `启用「${state.chineseFontFamily} / ${weightDesc}」`
+          : "关闭中文字体优化";
+        statusEl.textContent = `已修改为 ${summary}（未保存，点击右侧「保存并立即应用」后生效）`;
+        dotEl.style.background = "var(--warn, #F59E0B)";
+      }
+
+      async function persistSettings() {
+        if (state.saving) return;
+        const statusEl = document.getElementById("save-status-text");
+        const dotEl = document.getElementById("save-status-dot");
+        const saveBtn = document.getElementById("save-btn");
+
+        const payload = {
+          chineseFontEnabled: Boolean(state.chineseFontEnabled),
+          chineseFontFamily: sanitizeFontName(state.chineseFontFamily) || DEFAULT_SETTINGS.chineseFontFamily,
+          chineseFontWeight: normalizeWeight(state.chineseFontWeight),
+          chineseFontContrast: normalizeContrast(state.chineseFontContrast)
+        };
+
+        state.saving = true;
+        saveBtn.disabled = true;
+        statusEl.textContent = "正在保存并热重载插件…";
+
+        try {
+          if (window.AGYPluginSettings && typeof window.AGYPluginSettings.save === "function") {
+            await window.AGYPluginSettings.save(payload, {
+              restartIfRunning: true,
+              silent: false
+            });
+          }
+          const weightDesc = payload.chineseFontWeight === "auto" ? "默认字重" : `字重 ${payload.chineseFontWeight}`;
+          const summary = payload.chineseFontEnabled
+            ? `「Google Sans + ${payload.chineseFontFamily} (${weightDesc})」`
+            : "「已关闭（使用原字体）」";
+          statusEl.textContent = `已保存 ${summary}，运行中的插件已自动热更新生效`;
+          dotEl.style.background = "var(--accent, #10B981)";
+        } catch (err) {
+          statusEl.textContent = "保存失败：" + (err && err.message ? err.message : String(err));
+          dotEl.style.background = "var(--danger, #DC2626)";
+        } finally {
+          state.saving = false;
+          saveBtn.disabled = false;
+        }
+      }
+
+      function selectFontFamily(rawFamily) {
+        const clean = sanitizeFontName(rawFamily);
+        if (!clean) return;
+        state.chineseFontFamily = clean;
+        state.chineseFontEnabled = true;
+        document.getElementById("custom-font-input").value = clean;
+        detectCuratedFonts();
+        renderAll();
+        markUnsaved();
+      }
+
+      function applyIncomingSettings(raw) {
+        const obj = raw && typeof raw === "object" ? raw : {};
+        if (typeof obj.chineseFontEnabled === "boolean") {
+          state.chineseFontEnabled = obj.chineseFontEnabled;
+        }
+        const incomingFamily = sanitizeFontName(obj.chineseFontFamily);
+        state.hasExplicitSavedFamily = Boolean(incomingFamily);
+        state.chineseFontFamily = incomingFamily || resolveSmartDefaultFont();
+        state.chineseFontWeight = normalizeWeight(obj.chineseFontWeight);
+        state.chineseFontContrast = normalizeContrast(obj.chineseFontContrast);
+        document.getElementById("custom-font-input").value = state.chineseFontFamily;
+      }
+
+      // Event listeners
+      document.getElementById("toggle-enabled-btn").addEventListener("click", () => {
+        state.chineseFontEnabled = !state.chineseFontEnabled;
+        renderAll();
+        markUnsaved();
+      });
+
+      document.getElementById("weight-presets").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-weight]");
+        if (!btn || !state.chineseFontEnabled) return;
+        const val = btn.getAttribute("data-weight");
+        state.chineseFontWeight = normalizeWeight(val);
+        renderAll();
+        markUnsaved();
+      });
+
+      document.getElementById("contrast-presets").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-contrast]");
+        if (!btn || !state.chineseFontEnabled || state.chineseFontWeight === "auto") return;
+        state.chineseFontContrast = normalizeContrast(btn.getAttribute("data-contrast"));
+        renderAll();
+        markUnsaved();
+      });
+
+      document.getElementById("weight-slider").addEventListener("input", (e) => {
+        if (!state.chineseFontEnabled) return;
+        state.chineseFontWeight = normalizeWeight(e.target.value);
+        renderMasterAndHarmony();
+        renderFontGrid();
+        renderPreview();
+        markUnsaved();
+      });
+
+      document.getElementById("use-harmony-btn").addEventListener("click", () => {
+        if (!isHarmonyInstalled()) return;
+        const target = state.daemonHarmonyFamily
+          || (isFontInstalled("HarmonyOS Sans SC") || isFontInstalled("鸿蒙黑体") ? "HarmonyOS Sans SC" : "HarmonyOS Sans");
+        selectFontFamily(target);
+      });
+
+      document.getElementById("download-harmony-btn").addEventListener("click", () => {
+        if (window.AGYPluginSettings && typeof window.AGYPluginSettings.openExternalUrl === "function") {
+          window.AGYPluginSettings.openExternalUrl(OFFICIAL_HARMONY_URL);
+        } else {
+          window.open(OFFICIAL_HARMONY_URL, "_blank", "noopener,noreferrer");
+        }
+      });
+
+      document.getElementById("recheck-fonts-btn").addEventListener("click", async () => {
+        const btn = document.getElementById("recheck-fonts-btn");
+        btn.disabled = true;
+        btn.textContent = "检测中…";
+        try {
+          await fetchDaemonFonts();
+          detectCuratedFonts();
+          renderAll();
+          const foundHarmony = isHarmonyInstalled();
+          if (window.AGYPluginSettings && typeof window.AGYPluginSettings.toast === "function") {
+            window.AGYPluginSettings.toast(
+              foundHarmony ? "已检测到 HarmonyOS Sans SC，可直接选用并保存！" : "暂未检测到 HarmonyOS Sans SC，安装后可再次点击检测",
+              foundHarmony ? "ok" : "warn"
+            );
+          }
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "重新检测";
+        }
+      });
+
+      document.getElementById("scan-local-fonts-btn").addEventListener("click", () => {
+        void scanAllLocalFonts();
+      });
+
+      document.getElementById("font-search-input").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value || "";
+        renderFontGrid();
+      });
+
+      document.getElementById("font-grid").addEventListener("click", (e) => {
+        const card = e.target.closest("[data-font-family]");
+        if (!card) return;
+        const fam = card.getAttribute("data-font-family");
+        if (fam) selectFontFamily(fam);
+      });
+
+      const customInput = document.getElementById("custom-font-input");
+      customInput.addEventListener("input", () => {
+        renderCustomInputStatus();
+      });
+      customInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const val = sanitizeFontName(customInput.value);
+          if (val) selectFontFamily(val);
+        }
+      });
+
+      document.getElementById("apply-custom-font-btn").addEventListener("click", () => {
+        const val = sanitizeFontName(customInput.value);
+        if (!val) {
+          if (window.AGYPluginSettings?.toast) {
+            window.AGYPluginSettings.toast("请先输入字体名称", "warn");
+          }
+          return;
+        }
+        selectFontFamily(val);
+      });
+
+      document.getElementById("preview-bg-group").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-bg]");
+        if (!btn) return;
+        state.previewBg = btn.getAttribute("data-bg") === "light" ? "light" : "dark";
+        document.querySelectorAll("#preview-bg-group [data-bg]").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b === btn));
+        });
+        renderPreview();
+      });
+
+      document.getElementById("reset-btn").addEventListener("click", () => {
+        detectCuratedFonts();
+        state.chineseFontEnabled = DEFAULT_SETTINGS.chineseFontEnabled;
+        state.chineseFontFamily = resolveSmartDefaultFont();
+        state.chineseFontWeight = DEFAULT_SETTINGS.chineseFontWeight;
+        state.chineseFontContrast = DEFAULT_SETTINGS.chineseFontContrast;
+        customInput.value = state.chineseFontFamily;
+        renderAll();
+        markUnsaved();
+      });
+
+      document.getElementById("save-btn").addEventListener("click", () => {
+        void persistSettings();
+      });
+
+      // Init
+      async function refreshFontsFromDaemon() {
+        const ok = await fetchDaemonFonts();
+        if (ok) {
+          if (!state.hasExplicitSavedFamily) {
+            state.chineseFontFamily = resolveSmartDefaultFont();
+            customInput.value = state.chineseFontFamily;
+          }
+          detectCuratedFonts();
+          renderAll();
+        }
+      }
+
+      detectCuratedFonts();
+      state.chineseFontFamily = resolveSmartDefaultFont();
+      customInput.value = state.chineseFontFamily;
+
+      if (window.AGYPluginSettings) {
+        window.AGYPluginSettings.onReady(({ settings, theme }) => {
+          applyIncomingSettings(settings);
+          if (theme === "light" || theme === "dark") {
+            state.previewBg = theme;
+            document.querySelectorAll("#preview-bg-group [data-bg]").forEach((b) => {
+              b.setAttribute("aria-pressed", String(b.getAttribute("data-bg") === theme));
+            });
+          }
+          detectCuratedFonts();
+          renderAll();
+          void refreshFontsFromDaemon();
+        });
+        if (typeof window.AGYPluginSettings.onThemeChange === "function") {
+          window.AGYPluginSettings.onThemeChange((theme) => {
+            if (theme === "light" || theme === "dark") {
+              state.previewBg = theme;
+              document.querySelectorAll("#preview-bg-group [data-bg]").forEach((b) => {
+                b.setAttribute("aria-pressed", String(b.getAttribute("data-bg") === theme));
+              });
+              renderPreview();
+            }
+          });
+        }
+        if (typeof window.AGYPluginSettings.onChange === "function") {
+          window.AGYPluginSettings.onChange((newSettings) => {
+            applyIncomingSettings(newSettings);
+            detectCuratedFonts();
+            renderAll();
+          });
+        }
+      } else {
+        renderAll();
+        void refreshFontsFromDaemon();
+      }
+    })();
+  </script>
+</body>
+</html>

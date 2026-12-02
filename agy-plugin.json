@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "antigravity-hans",
+  "name": "Antigravity Hans (动态汉化)",
+  "version": "0.7.16",
+  "author": "HaoAn",
+  "description": "纯 Node.js CDP 动态注入引擎，实时汉化 Antigravity 界面、Agent 面板与 Swarm 看板，并支持保留 Google Sans 西文的中文字体设置（无任何 .exe 二进制，零杀软误报）。",
+  "homepage": "https://github.com/antigravity-dock-plugins-community/antigravity-hans",
+  "type": "node-cdp",
+  "command": "node",
+  "launchArgs": [
+    "plugins\\antigravity-hans\\index.js",
+    "--daemon",
+    "--cdp-port",
+    "{CDP_PORT}"
+  ],
+  "attachArgs": [
+    "plugins\\antigravity-hans\\index.js",
+    "--daemon",
+    "--cdp-port",
+    "{CDP_PORT}"
+  ],
+  "stopArgs": [
+    "plugins\\antigravity-hans\\index.js",
+    "--stop"
+  ],
+  "healthUrl": "http://127.0.0.1:12397/health",
+  "processMatch": "antigravity-hans\\index.js",
+  "enabled": true,
+  "autoAttach": true,
+  "hasSettings": true,
+  "settingsEntry": "settings.html"
+}

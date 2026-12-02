@@ -1,0 +1,9 @@
+{
+  "name": "antigravity-hans",
+  "version": "0.7.16",
+  "description": "Pure Node.js CDP localization engine for Antigravity IDE (zero binary executables; overlays sourced from yuexps/Antigravity-Hans v0.4.10)",
+  "main": "index.js",
+  "author": "HaoAn",
+  "homepage": "https://github.com/antigravity-dock-plugins-community/antigravity-hans",
+  "private": true
+}
